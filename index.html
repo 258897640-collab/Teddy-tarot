@@ -2,15 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>Teddy Tarot · Witch Moon</title>
+  <title>塔罗占卜 · Teddy专用</title>
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <meta name="theme-color" content="#060a1e" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Teddy Tarot" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-512.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -24,18 +17,18 @@
     }
     .app {
       width: 100%;
-      max-width: 760px;
+      max-width: 820px;
       background: rgba(6, 10, 30, 0.9);
       border-radius: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
       border: 1px solid rgba(120, 167, 255, 0.25);
       padding: 18px 18px 22px;
       backdrop-filter: blur(18px);
     }
     header {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
     header h1 {
       font-size: 20px;
@@ -48,29 +41,27 @@
       opacity: 0.8;
     }
     .controls {
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
     }
-    .controls-left {
+    .left-controls {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1 1 210px;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
-    .controls-left label {
+    label[for="spreadSelect"] {
       font-size: 13px;
       opacity: 0.85;
     }
-    .controls-left select {
-      width: 100%;
-      max-width: 340px;
-      padding: 6px 10px;
+    #spreadSelect {
+      padding: 6px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(4, 7, 26, 0.9);
       color: #f5f5fb;
       font-size: 13px;
@@ -86,7 +77,6 @@
       color: #050716;
       box-shadow: 0 8px 18px rgba(91, 135, 255, 0.55);
       white-space: nowrap;
-      flex-shrink: 0;
     }
     button#drawBtn:active {
       transform: translateY(1px);
@@ -109,41 +99,44 @@
       color: #f5f5fb;
       font-size: 13px;
       resize: vertical;
-      min-height: 56px;
+      min-height: 50px;
     }
 
     .cards {
-      margin-top: 18px;
-      margin-bottom: 32px;
+      margin-top: 16px;
+      margin-bottom: 26px;
       display: flex;
       gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
       position: relative;
       z-index: 1;
+      min-height: 150px;
     }
     .card {
-      --rotation: 0deg;
-      width: 80px;
-      height: 136px;
+      width: 78px;
+      height: 130px;
       border-radius: 12px;
-      background: radial-gradient(circle at 20% 0%, #fdf3ff 0, #d0b9ff 20%, #15152a 75%);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.7);
-      padding: 6px;
+      background: radial-gradient(circle at 20% 0%, #fdf3ff 0, #d0b9ff 18%, #15152a 75%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.75);
+      padding: 5px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
+      transform-origin: center center;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
       opacity: 0;
-      transform: translateY(12px) scale(0.96) rotate(var(--rotation));
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: translateY(16px) scale(0.9);
     }
     .card.visible {
       opacity: 1;
-      transform: translateY(0) scale(1) rotate(var(--rotation));
+      transform: translateY(0) scale(1);
     }
-    .card.reversed { --rotation: 180deg; }
+    .card.reversed .card-inner-content {
+      transform: rotate(180deg);
+    }
     .card-label {
       font-size: 9px;
       text-align: center;
@@ -164,33 +157,39 @@
         rgba(255, 255, 255, 0.1) 6px
       );
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 4px;
-      text-align: center;
+      overflow: hidden;
+    }
+    .card-inner-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease;
     }
     .card-name {
       font-size: 11px;
       color: #110c24;
       font-weight: 600;
-      line-height: 1.3;
+      text-align: center;
+      line-height: 1.25;
     }
     .card-meta {
-      font-size: 9px;
-      text-align: center;
-      color: rgba(0, 0, 0, 0.6);
-      margin-bottom: 2px;
-    }
-    .card-position {
       font-size: 9px;
       text-align: center;
       color: rgba(0, 0, 0, 0.7);
       margin-top: 2px;
     }
+    .card-suit {
+      font-size: 9px;
+      text-align: center;
+      color: rgba(0, 0, 0, 0.75);
+    }
 
     .reading {
-      margin-top: 8px;
+      margin-top: 4px;
       padding-top: 10px;
       border-top: 1px dashed rgba(255, 255, 255, 0.08);
       font-size: 13px;
@@ -206,11 +205,6 @@
     .reading p {
       margin-bottom: 6px;
     }
-    .reading .spread-name {
-      font-size: 12px;
-      opacity: 0.8;
-      margin-bottom: 4px;
-    }
     .reading .part-title {
       font-weight: 600;
       color: #b1c7ff;
@@ -225,36 +219,41 @@
       opacity: 0.7;
       margin-top: 4px;
     }
+    .reading .spread-desc {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
 
     @media (max-width: 480px) {
-      .card { width: 74px; height: 128px; }
+      .app { padding: 14px 12px 18px; }
+      .card { width: 72px; height: 120px; }
       header h1 { font-size: 18px; }
-      .controls-left select { max-width: 100%; }
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>Tarot · Witch Moon</h1>
-      <p>78 张全牌组 · 多牌阵面板。为 Teddy 记录每一次内在对话。</p>
+      <h1>Tarot · Inner Alchemy</h1>
+      <p>为 Teddy 准备的塔罗占卜面板 · 78 张全牌组 · 多种牌阵。</p>
     </header>
 
     <section class="controls">
-      <div class="controls-left">
-        <label for="spreadSelect">选择牌阵</label>
+      <div class="left-controls">
+        <label for="spreadSelect">牌阵</label>
         <select id="spreadSelect">
-          <option value="one">单张指引</option>
+          <option value="one">单张指引（今日 / 当下提醒）</option>
           <option value="three">三张牌：过去 / 现在 / 未来</option>
-          <option value="celtic">凯尔特十字 · Celtic Cross（10）</option>
-          <option value="relationship">关系心脏 · Relationship Heart（7）</option>
-          <option value="career">职业三角 · Career Triangle（3）</option>
-          <option value="healing">心灵疗愈五芒 · Inner Healing Pentagram（5）</option>
-          <option value="moon">月亮循环 · Moon Cycle（4）</option>
-          <option value="pastlife">过去人生回声 · Past Life Echo（6）</option>
+          <option value="career">职业方向三角</option>
+          <option value="relationship">关系心脏牌阵</option>
+          <option value="healing">心灵疗愈五芒</option>
+          <option value="moon">月亮循环牌阵</option>
+          <option value="pastlife">过去人生回声</option>
+          <option value="celtic">凯尔特十字（深度解析）</option>
         </select>
       </div>
-      <button id="drawBtn">开始占卜</button>
+      <button id="drawBtn">洗牌 · 抽牌</button>
     </section>
 
     <section class="question-box">
@@ -267,288 +266,152 @@
   </div>
 
   <script>
-    const MAJOR_ARCANA = [
-      { id: 0,  type: "major", num: 0,  name: "0 愚者",   en: "The Fool",        element: "风",
-        upright: "新的开始，自由，信任直觉，勇敢尝试。",
-        reversed:"冲动行事，逃避责任，对风险缺乏准备。" },
-      { id: 1,  type: "major", num: 1,  name: "I 魔术师", en: "The Magician",    element: "风 / 火",
-        upright: "意志与专注，资源在手，可以主动创造机会。",
-        reversed:"能量分散，技巧被滥用，言行和内在意图不一致。" },
-      { id: 2,  type: "major", num: 2,  name: "II 女祭司", en: "The High Priestess", element: "水",
-        upright: "直觉、潜意识、秘密的知识，适合先观察再行动。",
-        reversed:"逃避现实，过度依赖幻想，信息被压抑或被误读。" },
-      { id: 3,  type: "major", num: 3,  name: "III 女皇",  en: "The Empress",    element: "土",
-        upright: "滋养、丰盛、自我照顾，关系中的包容与感性。",
-        reversed:"付出过多而忽略自我边界，情绪被耗损。" },
-      { id: 4,  type: "major", num: 4,  name: "IV 皇帝",   en: "The Emperor",     element: "火 / 土",
-        upright: "结构、责任、掌控力，建立清晰规则与秩序。",
-        reversed:"控制欲过强，固执，难以妥协，权力失衡。" },
-      { id: 5,  type: "major", num: 5,  name: "V 教皇",   en: "The Hierophant",  element: "土",
-        upright: "传统、导师、体系学习，遵循已有的道路。",
-        reversed:"对权威产生怀疑，渴望找到属于自己的路径。" },
-      { id: 6,  type: "major", num: 6,  name: "VI 恋人",  en: "The Lovers",      element: "风",
-        upright: "选择、亲密关系、价值观对齐，重要的情感抉择。",
-        reversed:"摇摆不定，承诺问题，内心价值与现实选择之间的撕裂。" },
-      { id: 7,  type: "major", num: 7,  name: "VII 战车",  en: "The Chariot",    element: "水 / 火",
-        upright: "行动力、方向感、意志收束，带着目标推进。",
-        reversed:"方向模糊，情绪拉扯，外界干扰太多。" },
-      { id: 8,  type: "major", num: 8,  name: "VIII 力量", en: "Strength",       element: "火",
-        upright: "温柔的坚强，自我驯服，稳住情绪的力量。",
-        reversed:"自我怀疑，被情绪牵着走，压抑或爆发都难受。" },
-      { id: 9,  type: "major", num: 9,  name: "IX 隐士",  en: "The Hermit",      element: "土",
-        upright: "内在探索，独处反思，寻找真正的答案。",
-        reversed:"孤立，逃避社交，过度封闭在自己的世界。" },
-      { id:10,  type: "major", num:10,  name: "X 命运之轮", en: "Wheel of Fortune", element: "火 / 风",
-        upright: "周期转换，机缘到来，事情进入新阶段。",
-        reversed:"重复旧模式，机会滑走，对变化产生抗拒。" },
-      { id:11,  type: "major", num:11,  name: "XI 正义",  en: "Justice",         element: "风",
-        upright: "因果、公平、决策，需要诚实面对事实。",
-        reversed:"信息失衡，不公平，或自己在逃避承担后果。" },
-      { id:12,  type: "major", num:12,  name: "XII 倒吊人", en: "The Hanged Man", element: "水",
-        upright: "暂停、视角转换，为更深的理解而暂时搁置行动。",
-        reversed:"被动拖延，停滞太久，牺牲感过重。" },
-      { id:13,  type: "major", num:13,  name: "XIII 死神", en: "Death",          element: "水",
-        upright: "结束与转化，一个阶段自然走到尽头，允许更新。",
-        reversed:"紧抓不放，害怕变化，旧结构迟迟不肯拆解。" },
-      { id:14,  type: "major", num:14,  name: "XIV 节制", en: "Temperance",      element: "火 / 水",
-        upright: "调和、节奏、耐心，慢慢让不同部分融合。",
-        reversed:"失衡、过度、情绪时而极热时而极冷。" },
-      { id:15,  type: "major", num:15,  name: "XV 恶魔", en: "The Devil",        element: "土 / 火",
-        upright: "欲望、执念、绑定模式，看见自己被什么吸住。",
-        reversed:"意识到束缚，开始松动枷锁，有机会抽身。" },
-      { id:16,  type: "major", num:16,  name: "XVI 高塔", en: "The Tower",       element: "火",
-        upright: "突变、觉醒，旧结构被打碎，真相暴露。",
-        reversed:"迟到的崩塌，小范围的震动在提醒重新调整。" },
-      { id:17,  type: "major", num:17,  name: "XVII 星星", en: "The Star",       element: "风 / 水",
-        upright: "疗愈、希望、灵感，对未来仍然保持温柔的信任。",
-        reversed:"暂时失去信心，需要先照顾好身体和情绪。" },
-      { id:18,  type: "major", num:18,  name: "XVIII 月亮", en: "The Moon",      element: "水",
-        upright: "潜意识、梦境、迷雾，情绪和恐惧被放大。",
-        reversed:"迷雾逐渐散开，开始看清误会与投射。" },
-      { id:19,  type: "major", num:19,  name: "XIX 太阳", en: "The Sun",         element: "火",
-       upright: "喜悦、清晰、自信，事情向更明朗的方向发展。",
-       reversed:"疲惫感累积，自我怀疑遮住了光，需要补能量。" },
-      { id:20,  type: "major", num:20,  name: "XX 审判", en: "Judgement",        element: "火 / 风",
-        upright: "召回，自省，阶段性结算，重新做一次选择。",
-        reversed:"自我批判过重，迟迟不肯迈出下一步。" },
-      { id:21,  type: "major", num:21,  name: "XXI 世界", en: "The World",       element: "土 / 风",
-        upright: "完成、整合、毕业，一个循环圆满，准备新的旅程。",
-        reversed:"临门一脚，尚有零散部分还没真正整合。" }
+    const MAJORS = [
+      { id: 0, name: "0 愚者", en: "The Fool", suit: "大阿卡纳", upright: "新的开始，自由，信任直觉，勇敢尝试。", reversed: "冲动行事，逃避责任，对风险缺乏准备。" },
+      { id: 1, name: "I 魔术师", en: "The Magician", suit: "大阿卡纳", upright: "意志与专注，资源在手，可以主动创造机会。", reversed: "能量分散，技巧被滥用，言行和内在意图不一致。" },
+      { id: 2, name: "II 女祭司", en: "The High Priestess", suit: "大阿卡纳", upright: "直觉、潜意识、秘密的知识，先观察再行动。", reversed: "逃避现实，过度依赖幻想，信息被压抑或被误读。" },
+      { id: 3, name: "III 女皇", en: "The Empress", suit: "大阿卡纳", upright: "滋养、丰盛、自我照顾，情感的包容与创造力。", reversed: "付出过多忽略自我边界，情绪被耗损。" },
+      { id: 4, name: "IV 皇帝", en: "The Emperor", suit: "大阿卡纳", upright: "结构、责任、掌控力，建立清晰规则与秩序。", reversed: "控制欲过强，固执，权力失衡。" },
+      { id: 5, name: "V 教皇", en: "The Hierophant", suit: "大阿卡纳", upright: "传统、导师、体系学习，遵循已有路径。", reversed: "怀疑权威，渴望找到属于自己的道路。" },
+      { id: 6, name: "VI 恋人", en: "The Lovers", suit: "大阿卡纳", upright: "重要选择，亲密关系，价值观对齐。", reversed: "犹豫不决，承诺问题，内在价值与现实冲突。" },
+      { id: 7, name: "VII 战车", en: "The Chariot", suit: "大阿卡纳", upright: "行动力与方向感，意志收束，带着目标推进。", reversed: "方向模糊，情绪拉扯，外界干扰过多。" },
+      { id: 8, name: "VIII 力量", en: "Strength", suit: "大阿卡纳", upright: "温柔的坚强，自我驯服，内在的稳定与勇气。", reversed: "自我怀疑，被情绪牵着走，压抑或爆发都难受。" },
+      { id: 9, name: "IX 隐士", en: "The Hermit", suit: "大阿卡纳", upright: "内在探索，独处反思，寻找真正答案。", reversed: "过度退缩，孤立自己，害怕与世界接触。" },
+      { id: 10, name: "X 命运之轮", en: "Wheel of Fortune", suit: "大阿卡纳", upright: "周期转换，机缘到来，事情进入新阶段。", reversed: "重复旧模式，机会滑走，对变化产生抗拒。" },
+      { id: 11, name: "XI 正义", en: "Justice", suit: "大阿卡纳", upright: "因果、公平、决策，需要诚实面对事实。", reversed: "偏颇、不公，或逃避承担后果。" },
+      { id: 12, name: "XII 倒吊人", en: "The Hanged Man", suit: "大阿卡纳", upright: "暂停、视角转换，为理解而暂缓行动。", reversed: "被动拖延，停滞太久，牺牲感过重。" },
+      { id: 13, name: "XIII 死神", en: "Death", suit: "大阿卡纳", upright: "结束与转化，旧阶段完成，为新开始腾位置。", reversed: "不肯放手，害怕改变，旧结构迟迟不拆。" },
+      { id: 14, name: "XIV 节制", en: "Temperance", suit: "大阿卡纳", upright: "调和、节奏、耐心，不同部分慢慢融合。", reversed: "失衡、过度，情绪极端摇摆。" },
+      { id: 15, name: "XV 恶魔", en: "The Devil", suit: "大阿卡纳", upright: "欲望、执念、绑定模式，看见自己被什么拴住。", reversed: "开始意识到束缚，松动旧瘾，尝试抽身。" },
+      { id: 16, name: "XVI 高塔", en: "The Tower", suit: "大阿卡纳", upright: "突变、觉醒，旧结构被打碎，真相浮现。", reversed: "迟到的崩塌，小范围震动在提醒调整。" },
+      { id: 17, name: "XVII 星星", en: "The Star", suit: "大阿卡纳", upright: "疗愈、希望、灵感，对未来保有温柔信任。", reversed: "暂时失去信心，需要先滋养身体与情绪。" },
+      { id: 18, name: "XVIII 月亮", en: "The Moon", suit: "大阿卡纳", upright: "潜意识、梦境、迷雾，恐惧与投射被放大。", reversed: "迷雾散开，看清误会与自我想象。" },
+      { id: 19, name: "XIX 太阳", en: "The Sun", suit: "大阿卡纳", upright: "喜悦、清晰、自信，事情朝明朗方向发展。", reversed: "疲惫感累积，自我怀疑遮挡了光，需要补能量。" },
+      { id: 20, name: "XX 审判", en: "Judgement", suit: "大阿卡纳", upright: "召回、自省，阶段性结算，做新的选择。", reversed: "过度自责，迟迟不肯迈向下一阶段。" },
+      { id: 21, name: "XXI 世界", en: "The World", suit: "大阿卡纳", upright: "完成、整合、毕业，一个循环圆满。", reversed: "临门一脚，尚有零散部分没有整合。" }
     ];
 
-    const SUIT_META = {
-      Wands:     { cn: "权杖", element: "火", upright: "行动、热情、创造力。", reversed: "冲动、精力透支、拖延。" },
-      Cups:      { cn: "圣杯", element: "水", upright: "情感、直觉、关系流动。", reversed: "情绪化、依赖、逃避现实。" },
-      Swords:    { cn: "宝剑", element: "风", upright: "思考、沟通、决策与切割。", reversed: "焦虑、争执、过度分析。" },
-      Pentacles: { cn: "星币", element: "土", upright: "物质、身体、金钱与现实。", reversed: "停滞、不安全感、资源受限。" }
-    };
+    function makeMinorCards(suitCn, suitEn, baseMeaning) {
+      const ranks = [
+        ["A", "首牌 Ace", "开始、种子、纯粹的动机。", "起步迟疑，潜力被浪费。"],
+        ["2", "二", "对立与配对，平衡与选择。", "犹豫、失衡，难以做决定。"],
+        ["3", "三", "扩展、合作、初步成果。", "配合不顺，计划停在构想层。"],
+        ["4", "四", "稳定、结构、安全感。", "停滞、防御过度，缺乏弹性。"],
+        ["5", "五", "冲突、不安、试炼。", "内耗，抗拒学习冲突中的信息。"],
+        ["6", "六", "流动、互惠、过渡。", "给予与索取失衡，纠结在过去。"],
+        ["7", "七", "评估、耐心、隐含的挑战。", "拖延、怀疑，一再自我否定。"],
+        ["8", "八", "行动、专注或离开。", "消耗、固着，明知不适合仍纠缠。"],
+        ["9", "九", "累积、临近完成，内在压力。", "过度防御或过度投入，难以收手。"],
+        ["10", "十", "极致、循环终点，负担或圆满。", "负荷过重，扛太多不属于自己的责任。"],
+        ["侍者", "侍者 Page", "讯息、初学者、探索某种新能量。", "停在幻想，不敢实践。"],
+        ["骑士", "骑士 Knight", "行动、追求、强烈的推动力。", "鲁莽或摇摆，能量冲出边界。"],
+        ["皇后", "皇后 Queen", "成熟的内在品质，以包容方式表达。", "情绪化、操控式照顾。"],
+        ["国王", "国王 King", "成熟的掌控与外在表现，领域内的权威。", "僵化的控制，或失去责任感。"]
+      ];
+      return ranks.map((r, idx) => ({
+        id: 22 + Math.random(),
+        name: `${suitCn} ${r[1]}`,
+        en: `${r[0]} of ${suitEn}`,
+        suit: suitCn,
+        upright: `${baseMeaning} · ${r[2]}`,
+        reversed: `${baseMeaning}的阴影面 · ${r[3]}`
+      }));
+    }
 
-    const RANK_META = {
-      Ace:   { cn: "王牌", upright: "新的机会与种子出现，能量刚刚萌芽。", reversed: "起步不稳或尚未真正启动，需要再酝酿。" },
-      Two:   { cn: "二",   upright: "平衡、权衡、初步的互动与选择。", reversed: "犹豫不决或能量分散，没有把重心放好。" },
-      Three: { cn: "三",   upright: "合作、扩展、初步成果，事情开始有形。", reversed: "期待落空或合作不顺，需要调整预期。" },
-      Four:  { cn: "四",   upright: "稳定、结构、阶段性安全感。", reversed: "过于固着或停滞，稳定变成束缚。" },
-      Five:  { cn: "五",   upright: "挑战、冲突、不稳定带来的成长压力。", reversed: "内耗或无意义的消耗，需要停下来整理。" },
-      Six:   { cn: "六",   upright: "流动、交流、支持与回馈，能量再次顺畅。", reversed: "付出与回报失衡，旧模式被重复。" },
-      Seven: { cn: "七",   upright: "审视、坚持、自我检验，重新评估方向。", reversed: "拖延或心不在焉，很难专心建设。"},
-      Eight: { cn: "八",   upright: "深入、专注、加速进展，进入更密集阶段。", reversed: "过劳、失衡，或者突然停滞不前。" },
-      Nine:  { cn: "九",   upright: "累积、保护、防御，几乎接近终点。", reversed: "警戒过度，疲惫和怀疑感上升。" },
-      Ten:   { cn: "十",   upright: "循环的终点，负担或成果到达极致。", reversed: "负担难以承受，需要放下部分责任。" },
-      Page:  { cn: "侍从", upright: "好奇心、新讯息、学习者姿态。", reversed: "轻率、分心，信息不完整或理解偏差。" },
-      Knight:{ cn: "骑士", upright: "强烈行动、追求、推进事情。", reversed: "鲁莽、忽略后果，或完全停摆。" },
-      Queen: { cn: "皇后", upright: "成熟的内在能量、包容与感受力。", reversed: "情绪淤积或能量向内过度收缩。" },
-      King:  { cn: "国王", upright: "掌控力、成熟决策、负责到底。", reversed: "专断或失控，难以兼顾他人与自己需求。" }
-    };
+    const WANDS = makeMinorCards("权杖", "Wands", "火元素：意志、行动、灵感与直觉");
+    const CUPS = makeMinorCards("圣杯", "Cups", "水元素：情感、关系、连结与感受");
+    const SWORDS = makeMinorCards("宝剑", "Swords", "风元素：思想、沟通、逻辑与决策");
+    const PENTACLES = makeMinorCards("星币", "Pentacles", "土元素：物质、身体、工作与现实结构");
 
-    const RANK_ORDER = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Page","Knight","Queen","King"];
-    const SUIT_ORDER = ["Wands","Cups","Swords","Pentacles"];
-
-    const MINOR_ARCANA = [];
-    SUIT_ORDER.forEach(suitKey => {
-      const suit = SUIT_META[suitKey];
-      RANK_ORDER.forEach(rankKey => {
-        const rank = RANK_META[rankKey];
-        MINOR_ARCANA.push({
-          type: "minor",
-          suit: suitKey,
-          suitCn: suit.cn,
-          rank: rankKey,
-          rankCn: rank.cn,
-          name: suit.cn + rank.cn,
-          en: rankKey + " of " + suitKey,
-          element: suit.element
-        });
-      });
-    });
-
-    const TAROT_DECK = MAJOR_ARCANA.concat(MINOR_ARCANA);
+    const TAROT_DECK = [...MAJORS, ...WANDS, ...CUPS, ...SWORDS, ...PENTACLES];
 
     const SPREADS = {
       one: {
-        key: "one",
-        label: "单张指引",
+        name: "单张指引",
         count: 1,
-        positions: ["指引"],
-        hint: "把这张牌当作今天/这件事的关键提醒。"
+        positions: ["当下对你最重要的提醒"],
+        desc: "适合每天抽一张，或在做小决定前，看看此刻最该记住什么。"
       },
       three: {
-        key: "three",
-        label: "过去 / 现在 / 未来",
+        name: "三张牌：过去 / 现在 / 未来",
         count: 3,
         positions: ["过去的影响", "当下的核心", "未来的趋势"],
-        hint: "看看过去的模式如何累积成现在，再决定未来要主动做什么调整。"
+        desc: "经典三张牌，用来梳理一个问题的时间线与发展。"
       },
-      celtic: {
-        key: "celtic",
-        label: "凯尔特十字 · Celtic Cross",
-        count: 10,
-        positions: [
-          "1. 当下现状", "2. 当前阻碍 / 力量",
-          "3. 显意识：你以为的重点",
-          "4. 潜意识：真正运作的动机",
-          "5. 过去基础：这一切从何而来",
-          "6. 近期未来趋势",
-          "7. 你对这件事的态度",
-          "8. 环境 / 他人影响",
-          "9. 你的希望与恐惧",
-          "10. 综合可能结果"
-        ],
-        hint: "适合大课题：人生岔路、重要关系、长期计划。可以按 1→10 顺序慢慢写笔记。"
+      career: {
+        name: "职业方向三角",
+        count: 3,
+        positions: ["你的内在动机与天赋", "当下现实环境与机会", "下一步具体建议"],
+        desc: "适合问专业选择、实习/工作方向、学习重点。"
       },
       relationship: {
-        key: "relationship",
-        label: "关系心脏 · Relationship Heart",
+        name: "关系心脏牌阵",
         count: 7,
         positions: [
-          "1. 你在关系中的位置",
-          "2. 对方在关系中的位置",
-          "3. 目前的互动模式",
-          "4. 这段关系的核心课题",
-          "5. 目前的阻碍 / 卡点",
-          "6. 你可以做的具体调整",
-          "7. 未来一段时间的发展倾向"
+          "你在这段关系中的状态",
+          "对方在这段关系中的状态",
+          "你们之间的显性互动",
+          "关系的隐藏动机 / 潜台词",
+          "当前的阻碍或卡点",
+          "可以做出的调整",
+          "短期走向与提醒"
         ],
-        hint: "适合亲密关系、暧昧、合作伙伴。重点看 4-5-6。"
-      },
-      career: {
-        key: "career",
-        label: "职业三角 · Career Triangle",
-        count: 3,
-        positions: [
-          "1. 目前状态 / 资源",
-          "2. 面临的挑战 / 阻碍",
-          "3. 建议方向与可能结果"
-        ],
-        hint: "适合实习、转专业、求职、是否接受某机会等问题。"
+        desc: "用于亲密关系、暧昧、合作关系的动态观察。"
       },
       healing: {
-        key: "healing",
-        label: "心灵疗愈五芒 · Inner Healing Pentagram",
+        name: "心灵疗愈五芒",
         count: 5,
         positions: [
-          "1. 核心伤口 / 当前痛点",
-          "2. 外在表现与行为模式",
-          "3. 更深的根源与旧故事",
-          "4. 可使用的资源与支持",
-          "5. 下一步可以尝试的疗愈行动"
+          "当前最明显的困扰",
+          "困扰背后的深层原因",
+          "你已经拥有的资源与力量",
+          "需要学习的课题",
+          "整合后的疗愈方向"
         ],
-        hint: "适合情绪卡住、反复掉进同一个坑的时候使用。"
+        desc: "适合情绪低落、疲惫、迷茫时，做一个整体修复。"
       },
       moon: {
-        key: "moon",
-        label: "月亮循环 · Moon Cycle",
+        name: "月亮循环牌阵",
         count: 4,
         positions: [
-          "1. 新月：适合播种的意图",
-          "2. 上弦月：需要采取的行动",
-          "3. 满月：需要看见与承认的结果",
-          "4. 下弦月：适合释放与告别的内容"
+          "本周期的主题课题",
+          "需要释放 / 结束的东西",
+          "需要培养 / 接纳的东西",
+          "本月的仪式性行动建议"
         ],
-        hint: "可以跟月相日历一起用，每个月做一次循环复盘。"
+        desc: "可以按月、按学期、按一个阶段来看能量流动。"
       },
       pastlife: {
-        key: "pastlife",
-        label: "过去人生回声 · Past Life Echo",
+        name: "过去人生回声",
         count: 6,
         positions: [
-          "1. 过去人生的主要主题",
-          "2. 当时重要的关系 / 角色",
-          "3. 那一世未完成的课题",
-          "4. 在此生对应到的情境",
-          "5. 你此生需要学习的方向",
-          "6. 有助于整合的行动与态度"
+          "此课题的“前世”或源头意象",
+          "你带来的旧有能力",
+          "你带来的旧有伤口",
+          "本世生活中显现出的重复模式",
+          "此生可以做出的突破",
+          "灵魂希望你记住的总结信息"
         ],
-        hint: "更偏象征与潜意识探索，读牌时可以允许直觉与画面自由联想。"
+        desc: "适合探索反复出现的主题、宿命感很强的问题。"
+      },
+      celtic: {
+        name: "凯尔特十字",
+        count: 10,
+        positions: [
+          "当下的你 / 事件本身",
+          "横亘其上的影响（挑战/支持）",
+          "显意识：你表面在想的",
+          "潜意识：更深层的动机与恐惧",
+          "过去：形成现在局面的关键经历",
+          "未来：短期内的发展趋势",
+          "你自己怎么看待这一切",
+          "外界环境与他人立场",
+          "希望与恐惧的混合点",
+          "结果倾向 / 发展方向"
+        ],
+        desc: "深度分析用，适合大课题、大转折、复杂关系。"
       }
     };
-
-    const QUESTION_TYPES = {
-      love: {
-        key: "love",
-        label: "情感 / 关系方向",
-        posFocus: "让关系更真实、更对等，而不是靠猜测维系靠近。",
-        negFocus: "看清不平衡与误会，把自己从单方面用力的状态里抽出来。",
-        posAdvice: "多用具体的事实和感受去沟通，不急着下结论，先把对方真实态度看清。",
-        negAdvice: "别再用过度付出换安全感，可以适当慢一点，观察对方的行动是不是对等。"
-      },
-      study: {
-        key: "study",
-        label: "学习 / 成长方向",
-        posFocus: "在一点一滴的投入里慢慢累积，你已经在路上了。",
-        negFocus: "节奏与方法需要调整，不是再硬撑就能解决的问题。",
-        posAdvice: "把目标拆小，每天完成可以做到的一点点，就足够推动整体向前。",
-        negAdvice: "先找出最消耗你的环节，删减一些无效用力，再重新设计计划。"
-      },
-      career: {
-        key: "career",
-        label: "工作 / 职业与选择方向",
-        posFocus: "现阶段适合主动出手，而不是犹豫观望。",
-        negFocus: "旧的工作模式或期待需要更新，不再适合现在的你。",
-        posAdvice: "多去打听信息、试探机会，用行动测试哪条路更顺。",
-        negAdvice: "停下来复盘这条路还值不值得走，允许自己调整方向。"
-      },
-      money: {
-        key: "money",
-        label: "金钱 / 资源方向",
-        posFocus: "有逐步改善或拓展空间，关键在于稳定节奏。",
-        negFocus: "冲动消费或不稳定的资源分配正在加重压力。",
-        posAdvice: "做一个简单的资金流向记录，让自己看清钱如何进出。",
-        negAdvice: "避免短期情绪化决策，先稳住基本支出与必要储备。"
-      },
-      inner: {
-        key: "inner",
-        label: "内在 / 情绪与疗愈方向",
-        posFocus: "你已经在看见自己，觉察本身就是很重要的一步。",
-        negFocus: "长期压抑或自责让你很累，需要一个安全的出口。",
-        posAdvice: "给自己留一点不被打扰的时间，把感受写下来或说出来。",
-        negAdvice: "若长期难受，适合寻求外部支持，例如朋友、老师或专业帮助。"
-      },
-      other: {
-        key: "other",
-        label: "综合方向",
-        posFocus: "事情有向更清晰发展的趋势，只是节奏需要你自己定。",
-        negFocus: "环境与内在之间出现了张力，需要重新排序优先级。",
-        posAdvice: "先抓住一个最重要的点，从那里开始整理与推进。",
-        negAdvice: "暂时不要勉强做重大决定，允许自己先收集更多信息。"
-      }
-    };
-
-    function detectQuestionType(qRaw) {
-      const q = (qRaw || "").toLowerCase();
-      if (!q) return "other";
-      const loveKeys = ["感情", "关系", "恋爱", "暧昧", "告白", "分手", "复合", "他喜", "她喜", "男生", "女生", "前任", "对象"];
-      const studyKeys = ["学习", "考试", "作业", "论文", "成绩", "学校", "专业", "课题", "考研", "四级", "老师"];
-      const careerKeys = ["工作", "实习", "面试", "简历", "职业", "offer", "公司", "老板", "上司", "部门"];
-      const moneyKeys = ["钱", "收入", "金钱", "工资", "花销", "还款", "债", "负债", "投资", "存款"];
-      const innerKeys = ["内耗", "焦虑", "抑郁", "情绪", "疗愈", "状态", "心态", "自我", "成长", "瓶颈", "迷茫", "害怕", "恐惧"];
-      function match(keys) { return keys.some(k => q.includes(k)); }
-      if (match(loveKeys)) return "love";
-      if (match(studyKeys)) return "study";
-      if (match(careerKeys)) return "career";
-      if (match(moneyKeys)) return "money";
-      if (match(innerKeys)) return "inner";
-      return "other";
-    }
 
     function shuffleDeck(deck) {
       const arr = deck.slice();
@@ -562,48 +425,11 @@
     function drawCards(spreadKey) {
       const spread = SPREADS[spreadKey];
       const shuffled = shuffleDeck(TAROT_DECK);
-      const picked = shuffled.slice(0, spread.count).map((card, idx) => {
-        const reversedFlag = Math.random() < 0.5;
-        return {
-          ...card,
-          reversedFlag,
-          positionLabel: spread.positions[idx] || ""
-        };
+      const picked = shuffled.slice(0, spread.count).map(card => {
+        const isReversed = Math.random() < 0.5;
+        return { ...card, reversedFlag: isReversed };
       });
       return picked;
-    }
-
-    function getCardKeywords(card, reversedFlag) {
-      if (card.type === "major") {
-        return reversedFlag ? card.reversed : card.upright;
-      }
-      const suit = SUIT_META[card.suit];
-      const rank = RANK_META[card.rank];
-      if (!suit || !rank) return "";
-      if (!reversedFlag) {
-        return rank.upright + " 主题偏向 " + suit.upright;
-      } else {
-        return rank.reversed + " 同时放大 " + suit.reversed;
-      }
-    }
-
-    function formatCardReading(card, qTypeKey) {
-      const orientation = card.reversedFlag ? "逆位" : "正位";
-      const kw = getCardKeywords(card, card.reversedFlag);
-      const domain = QUESTION_TYPES[qTypeKey] || QUESTION_TYPES.other;
-
-      const focus = card.reversedFlag ? domain.negFocus : domain.posFocus;
-      const advice = card.reversedFlag ? domain.negAdvice : domain.posAdvice;
-
-      const posLabel = card.positionLabel || "";
-
-      let html = "";
-      html += `<p class="part-title">${posLabel}：${card.name}（${card.en}，${orientation}）</p>`;
-      html += `<p class="keywords"><strong>① 核心含义：</strong> ${kw}</p>`;
-      html += `<p class="keywords"><strong>② 放在「${domain.label}」里怎么理解：</strong> ${focus}</p>`;
-      html += `<p class="keywords"><strong>③ 结合此位置的提醒：</strong> 可以把「${card.name}」在「${posLabel || "此位置"}」理解为对这一块能量状态的放大——你可以对照自己最近的真实经历看，它具体对应到哪一件事或哪一个念头。</p>`;
-      html += `<p class="keywords"><strong>④ 可落地的行动建议：</strong> ${advice}</p>`;
-      return html;
     }
 
     function renderCards(cards) {
@@ -619,25 +445,34 @@
 
         const inner = document.createElement("div");
         inner.className = "card-inner";
+        const innerContent = document.createElement("div");
+        innerContent.className = "card-inner-content";
+
         const name = document.createElement("div");
         name.className = "card-name";
         name.textContent = card.name;
-        inner.appendChild(name);
+
+        const suit = document.createElement("div");
+        suit.className = "card-suit";
+        suit.textContent = card.suit;
 
         const meta = document.createElement("div");
         meta.className = "card-meta";
-        meta.textContent = (card.type === "major" ? "大阿卡纳 · " : "小阿卡纳 · ") +
-          (card.reversedFlag ? "逆位" : "正位") + " · 元素：" +
-          (card.element || "");
+        meta.textContent = card.reversedFlag ? "逆位" : "正位";
 
-        const pos = document.createElement("div");
-        pos.className = "card-position";
-        pos.textContent = card.positionLabel || "";
+        innerContent.appendChild(name);
+        innerContent.appendChild(suit);
+        innerContent.appendChild(meta);
+        inner.appendChild(innerContent);
+
+        const labelBottom = document.createElement("div");
+        labelBottom.className = "card-label";
+        labelBottom.textContent = card.en.toUpperCase();
 
         cardEl.appendChild(labelTop);
         cardEl.appendChild(inner);
-        cardEl.appendChild(meta);
-        cardEl.appendChild(pos);
+        cardEl.appendChild(labelBottom);
+
         cardsContainer.appendChild(cardEl);
 
         setTimeout(() => {
@@ -648,30 +483,28 @@
 
     function buildReading(spreadKey, cards, questionText) {
       const reading = document.getElementById("reading");
-      const q = (questionText || "").trim();
       const spread = SPREADS[spreadKey];
-      const qTypeKey = detectQuestionType(q);
-      const domain = QUESTION_TYPES[qTypeKey];
-
+      const q = questionText.trim();
       let html = "";
-      html += "<h2>占卜结果</h2>";
-      html += `<p class="spread-name">使用牌阵：${spread.label}</p>`;
+
+      html += "<h2>占卜结果 · " + spread.name + "</h2>";
+      html += '<p class="spread-desc">' + spread.desc + "</p>";
 
       if (q) {
         html += "<p><strong>你的提问：</strong>" + escapeHtml(q) + "</p>";
       }
 
-      if (domain) {
-        html += `<p class="hint">本次解读优先从「<strong>${domain.label}</strong>」来理解，如果你觉得不完全吻合，可以把牌义类比到最贴近的生活场景里去对照。</p>`;
-      }
-
-      cards.forEach((c) => {
-        html += formatCardReading(c, qTypeKey);
+      cards.forEach((c, index) => {
+        const posTitle = spread.positions[index] || ("位置 " + (index + 1));
+        const orientation = c.reversedFlag ? "逆位" : "正位";
+        const keywords = c.reversedFlag ? c.reversed : c.upright;
+        html += `
+          <p class="part-title">[${index + 1}] ${posTitle}：${c.name}（${c.en}，${orientation}）</p>
+          <p class="keywords">${keywords}</p>
+        `;
       });
 
-      if (spread.hint) {
-        html += `<p class="hint">${spread.hint}</p>`;
-      }
+      html += `<p class="hint">可以把每个位置连成一个故事：从问题的起点，到你现在的状态，再到可能的走向与可选择的调整。</p>`;
 
       reading.innerHTML = html;
     }
